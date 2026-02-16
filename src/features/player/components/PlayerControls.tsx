@@ -45,8 +45,19 @@ export const PlayerControls = memo(function PlayerControls({
   onClose,
   onRevealControls,
 }: PlayerControlsProps) {
-  const [volume, setVolume] = useState(0.85);
-  const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(() => {
+    const saved = localStorage.getItem("streamx-volume");
+    return saved !== null ? Number(saved) : 0.85;
+  });
+  const [isMuted, setIsMuted] = useState(() => {
+    return localStorage.getItem("streamx-muted") === "true";
+  });
+
+  // Persist volume & mute to localStorage
+  useEffect(() => {
+    localStorage.setItem("streamx-volume", String(volume));
+    localStorage.setItem("streamx-muted", String(isMuted));
+  }, [volume, isMuted]);
 
   const totalDuration = duration || durationFallback;
   const effectiveVolume = isMuted ? 0 : volume;
@@ -141,7 +152,7 @@ export const PlayerControls = memo(function PlayerControls({
               max={1}
               step={0.05}
               value={effectiveVolume}
-              className="volume-slider w-24"
+              className="volume-slider w-24 cursor-pointer"
               style={{
                 background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${
                   effectiveVolume * 100
